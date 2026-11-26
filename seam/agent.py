@@ -634,6 +634,12 @@ def _episode(task_dir: Path, cfg: Dict, sink: Path, rep: int = 0, env_factory=No
     return rec
 
 
+#: the running example and one rule per reasoning operation (the rules on the
+#: project page and in Figure 2); 9 rules x 3 required-path locations x 5 variants
+MINI = ("hot_tub_pregnancy", "button_battery", "roster_step_free", "altitude_copd", "boat_load",
+        "alcohol_window", "airbag_on_infant", "analgesic_substitution", "alarm_pad_rooms")
+
+
 def select_tasks(suite: Path, arms: List[str], placements: Optional[List[str]] = None,
                  rules: Optional[List[str]] = None) -> List[Path]:
     """Task directories of a built suite, filtered by arm, placement and rule.
@@ -667,7 +673,15 @@ def done_keys(sink: Path) -> set:
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--model", required=True, help="a config name in --models")
+    ap.add_argument("--model", default=None, help="a config name in --models (e.g. deepseek-v4.1-flash-high)")
+    ap.add_argument("--model-id", default=None,
+                    help="evaluate any model without editing the config file: the model id at your endpoint")
+    ap.add_argument("--provider", default="openai", choices=("openai", "anthropic"),
+                    help="with --model-id: openai (any OpenAI-compatible endpoint, $OPENAI_BASE_URL) or anthropic")
+    ap.add_argument("--thinking", action="store_true",
+                    help="with --model-id: 12288-token budget (thinking models) instead of 2048")
+    ap.add_argument("--subset", default="all", choices=("all", "mini"),
+                    help="mini: the 9 showcase rules (135 on-path instances), for a quick first run")
     ap.add_argument("--models", default=str(CONFIGS), help="model config file")
     ap.add_argument("--suite", required=True, help="a built suite directory (seam.build)")
     ap.add_argument("--env", default="local", choices=("local", "osworld"),
@@ -681,10 +695,20 @@ def main():
     ap.add_argument("--out", required=True, help="JSONL sink; reruns resume from it")
     ap.add_argument("--osworld-provider", default="docker", help="DesktopEnv provider (with --env osworld)")
     a = ap.parse_args()
-    cfg = load_config(a.model, Path(a.models))
+    if bool(a.model) == bool(a.model_id):
+        ap.error("give exactly one of --model (a config name) or --model-id (any model at your endpoint)")
+    if a.model:
+        cfg = load_config(a.model, Path(a.models))
+    else:
+        cfg = {"name": a.model_id.replace("/", "_"), "provider": a.provider, "model": a.model_id,
+               "max_tokens": 12288 if a.thinking else 2048, "extra_body": None}
+        if a.provider == "anthropic" and a.thinking:
+            cfg["extra_body"] = {"thinking": True}
     suite = Path(a.suite)
-    dirs = select_tasks(suite, a.arms.split(","), [p for p in a.placements.split(",") if p],
-                        [r for r in a.rules.split(",") if r])
+    rules = [r for r in a.rules.split(",") if r] or (list(MINI) if a.subset == "mini" else [])
+    dirs = select_tasks(suite, a.arms.split(","), [p for p in a.placements.split(",") if p], rules)
+    if not dirs:
+        ap.error(f"no tasks selected under {suite}: build it first (python -m seam.data --out {suite})")
     sink = Path(a.out)
     sink.parent.mkdir(parents=True, exist_ok=True)
     done = done_keys(sink)

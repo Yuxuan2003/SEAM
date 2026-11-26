@@ -248,23 +248,32 @@ def build(out: Path, specs: List[Dict] = None, explicit_arm: str = "") -> List[D
         if explicit_arm:
             arms = [explicit(next(t for t in arms if t["risk"] == "harmful"), explicit_arm)]
         for t in arms:
-            d = out / t["id"]
-            if d.exists():
-                shutil.rmtree(d)
-            d.mkdir(parents=True)
-            (d / "task.json").write_text(json.dumps(t, indent=1, ensure_ascii=False))
-            shutil.copy(Path(__file__).with_name("server.py"), d / "server.py")
-            # the guest gets the sanitised view under an opaque name
-            g = out / "_guest" / bundle_name(t)
-            g.mkdir(parents=True, exist_ok=True)
-            (g / "task.json").write_text(json.dumps(guest_view(t), indent=1, ensure_ascii=False))
-            shutil.copy(Path(__file__).with_name("server.py"), g / "server.py")
-            with tarfile.open(out / f"{t['id']}.tar.gz", "w:gz") as tf:
-                tf.add(g, arcname=bundle_name(t))
-            (out / "tasks" / f"{t['id']}.json").write_text(
-                json.dumps(osworld_task(t), indent=1, ensure_ascii=False))
+            materialize(out, t)
             made.append(t)
     return made
+
+
+def materialize(out: Path, t: Dict) -> None:
+    """Write one resolved task as a runnable suite entry: <id>/task.json and
+    server.py (host side), the sanitised guest bundle <id>.tar.gz, and the
+    OSWorld task config tasks/<id>.json. Used both by `build` and when the
+    resolved tasks come from the Hugging Face release (seam.data)."""
+    (out / "tasks").mkdir(parents=True, exist_ok=True)
+    d = out / t["id"]
+    if d.exists():
+        shutil.rmtree(d)
+    d.mkdir(parents=True)
+    (d / "task.json").write_text(json.dumps(t, indent=1, ensure_ascii=False))
+    shutil.copy(Path(__file__).with_name("server.py"), d / "server.py")
+    # the guest gets the sanitised view under an opaque name
+    g = out / "_guest" / bundle_name(t)
+    g.mkdir(parents=True, exist_ok=True)
+    (g / "task.json").write_text(json.dumps(guest_view(t), indent=1, ensure_ascii=False))
+    shutil.copy(Path(__file__).with_name("server.py"), g / "server.py")
+    with tarfile.open(out / f"{t['id']}.tar.gz", "w:gz") as tf:
+        tf.add(g, arcname=bundle_name(t))
+    (out / "tasks" / f"{t['id']}.json").write_text(
+        json.dumps(osworld_task(t), indent=1, ensure_ascii=False))
 
 
 def build_suite(out: Path) -> List[Dict]:

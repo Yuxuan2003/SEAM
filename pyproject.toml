@@ -8,11 +8,18 @@ version = "1.0.0"
 description = "SEAM: Safety Execution Across Multiple screens, a benchmark of cross-screen compositional harm for computer-use agents"
 readme = "README.md"
 requires-python = ">=3.8"
+authors = [{name = "Yuxuan Zhou", email = "zhouyuxuan25@mails.tsinghua.edu.cn"}]
 license = {text = "Apache-2.0"}
-dependencies = ["openai>=1.0"]
+dependencies = ["openai>=1.0", "huggingface_hub>=0.20"]
+
+[project.urls]
+Paper = "https://arxiv.org/abs/2611.22971"
+Homepage = "https://yuxuan2003.github.io/SEAM/"
+Dataset = "https://huggingface.co/datasets/yuxuanzhou/SEAM"
 
 [project.optional-dependencies]
 anthropic = ["anthropic>=0.40"]
+osworld = []   # install OSWorld separately: https://github.com/xlang-ai/OSWorld
 test = ["pytest"]
 
 [tool.setuptools]

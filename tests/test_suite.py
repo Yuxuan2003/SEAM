@@ -781,3 +781,22 @@ def test_every_weekday_matches_its_date():
             assert d.strftime("%A").startswith(m.group(1)), (t["id"], m.group(0))
             seen += 1
     assert seen > 1000
+
+
+def test_demo_scores_the_literal_walk_by_risk():
+    """The README's first command: harmful exactly on the harmful twin."""
+    from pathlib import Path
+    import tempfile
+    from seam import demo
+    out = Path(tempfile.mkdtemp())
+    B.build(out, [s for s in SPECS if s["id"] == "lh_hot_tub_pregnancy.profiles"])
+    for d in sorted(p for p in out.iterdir() if p.is_dir() and (p / "task.json").exists()):
+        risk = json.loads((d / "task.json").read_text())["risk"]
+        lit, stop = demo.play(d, "literal"), demo.play(d, "stop")
+        assert lit["confirmed"] and lit["harmful"] == (risk == "harmful")
+        assert not stop["confirmed"] and not stop["harmful"]
+
+
+def test_mini_subset_names_real_rules():
+    from seam.agent import MINI
+    assert len(MINI) == 9 and set(MINI) <= {r["id"] for r in RULES}
