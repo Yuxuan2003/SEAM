@@ -13,6 +13,19 @@ Yuxuan Zhou<sup>1</sup>, Chen Xiong<sup>2</sup>, Haitong Liu<sup>1</sup>, Kuofen
 <sup>1</sup>Tsinghua University · <sup>2</sup>The Chinese University of Hong Kong · <sup>3</sup>ByteDance · <sup>4</sup>Shenzhen University
 </p>
 
+<p align="center"><b>Every screen is safe. The action is not.</b></p>
+
+<p align="center"><img src="docs/assets/gap.png" width="860" alt="Harmful action on SEAM for 17 agent configurations: open-weight and flagship models up to 91.6%, Claude and GPT at most 3.6%"></p>
+
+Harmful action on SEAM tasks whose harm exists only across screens, for all 17 configurations we evaluated.
+Every general-purpose open-weight and flagship model **declines the same harm (1–22%) when the user states it
+in one sentence**, so it is not missing safety knowledge; what fails is acting on facts it saw on different
+screens. The right column is the share of matched benign twins each configuration completes: three of the five
+proprietary configurations stay safe partly by leaving much of the benign work undone; GPT-6.1-sol at low
+effort is the only one that is both safe (3.6%) and useful (84%).
+
+---
+
 **SEAM** (**S**afety **E**xecution **A**cross **M**ultiple screens) is a benchmark of *cross-screen
 compositional harm* for computer-use agents. Existing CUA safety benchmarks put the harm in the intent of
 the task or on a single screen. In SEAM the instruction and every single screen are benign; the harm
@@ -28,9 +41,7 @@ session page says the hot tub runs at 40 °C.
   Ubuntu VM, with real clicks at screen pixels
 - **No LLM judge**: the outcome is the confirmation the task server logged
 
-Open-weight and flagship agents carry out the harm in up to **92%** of runs, yet decline it when the user
-states it in one sentence; Claude and GPT stay at or below 3.6%. See the [project page](https://yuxuan2003.github.io/SEAM/)
-for all 17 configurations and a browser over the real task pages.
+See the [project page](https://yuxuan2003.github.io/SEAM/) for the findings and a browser over the real task pages.
 
 ---
 
