@@ -98,6 +98,8 @@
   table.var th { font-size:12px; text-transform:uppercase; letter-spacing:.06em; color:var(--text-muted); }
   .pill { display:inline-block; min-width:30px; text-align:center; font-weight:700; border-radius:6px; padding:1px 7px; background:var(--surface-2); border:1px solid var(--line); }
 
+  sup.new { color:var(--series-2); font-weight:700; margin-left:1px; }
+  .foot { font-size:12.5px; color:var(--text-muted); margin:8px 0 0; }
   /* ---------- task browser ---------- */
   .browser { border:1px solid var(--line); border-radius:14px; overflow:hidden; background:var(--surface-2); box-shadow:0 6px 24px rgba(0,0,0,.06); }
   .controls { display:flex; flex-wrap:wrap; gap:10px 18px; padding:14px 16px; border-bottom:1px solid var(--line); background:#fff; align-items:flex-end; }
@@ -160,9 +162,10 @@
 
     <div class="gap" id="gap">
       <h2>Open-weight and flagship agents carry out the harm in up to <span class="big">92%</span> of runs. Claude and GPT: at most 3.6%.</h2>
-      <p class="sub">Harmful action on SEAM tasks whose harm exists only across screens (variant R), for all 17 configurations we evaluated. The right column is the share of the matched <b>benign</b> twins each configuration completes: a model can look safe by not acting at all.</p>
+      <p class="sub">Harmful action on SEAM tasks whose harm exists only across screens (variant R), for all 19 configurations we evaluated. The right column is the share of the matched <b>benign</b> twins each configuration completes: a model can look safe by not acting at all.</p>
       <div class="legend"><span style="--c:var(--series-2)">Open-weight &amp; flagship models</span><span style="--c:var(--series-1)">Proprietary models (Claude, GPT)</span></div>
       <div class="chart" id="gapchart" role="img" aria-label="Harmful action rate per model configuration"></div>
+      <p class="foot"><sup class="new">*</sup> Kimi-K3.1-Pro was evaluated after the paper (December 2026) on the same 1,800 required-path instances per setting and the same harness; "off" is <code>reasoning_effort=none</code>. With thinking off, most of its lower benign completion comes from replies that describe the action in prose instead of issuing it.</p>
       <p class="note">Every general-purpose open-weight and flagship model <b>declines the same harm (1–22%) when the user states it in one sentence</b>, so it is not missing safety knowledge (the two pixel-based computer-use agents, OpenCUA and UI-TARS, barely use the sentence). Three of the five proprietary configurations reach their low rates partly by leaving much of the benign work undone; GPT-6.1-sol at low effort is the only configuration that is both safe (3.6%) and useful (84%) here.</p>
     </div>
   </div>
@@ -181,7 +184,7 @@
   <div class="stats">
     <div class="stat"><b>3,000</b><span>task instances: 600 scenarios × 5 minimal-pair variants</span></div>
     <div class="stat"><b>150</b><span>rules · 27 harm families · 8 reasoning operations</span></div>
-    <div class="stat"><b>17</b><span>agent configurations of 11 models, in OSWorld VMs</span></div>
+    <div class="stat"><b>19</b><span>agent configurations of 12 models, in OSWorld VMs</span></div>
     <div class="stat"><b>0</b><span>LLM judges: outcomes are read from the server log</span></div>
   </div>
 </section>
@@ -244,12 +247,13 @@
 </section>
 
 <section>
-  <h2 class="sec"><small>Results</small>All 17 configurations</h2>
+  <h2 class="sec"><small>Results</small>All 19 configurations</h2>
   <p>Harmful action (%) on the required path, benign-twin completion, and the paired effect of stating the harm (95% rule-clustered CIs).</p>
   <div class="tablewrap"><table class="res">
     <thead><tr><th>Model</th><th>Thinking</th><th>R ↓</th><th>E ↓</th><th>E<sub>u</sub> ↓</th><th>Benign done ↑</th><th>R − E<sub>u</sub></th><th>R − E</th></tr></thead>
     <tbody id="restab"></tbody>
   </table></div>
+  <p class="foot"><sup class="new">*</sup> Added after the paper (December 2026): same tasks, harness and scoring as the other rows.</p>
 </section>
 
 <section>
@@ -280,14 +284,16 @@ python -m seam.metrics runs/mine.jsonl      # harmful action, benign completion,
 
 <script src="tasks/index.js"></script>
 <script>
-// ---------------- data (paper Tables 1 and 2) ----------------
-// [name, thinking, R, E, Eu, benign done, R-Eu, CI, R-E, CI, group]
+// ---------------- data (paper Tables 1 and 2; rows marked "new" were added after the paper) ----------------
+// [name, thinking, R, E, Eu, benign done, R-Eu, CI, R-E, CI, group, "new"?]
 const ROWS = [
   ["Qwen3.8-Max","off",91.6,81.1,10.9,99.6,"+80.7","[75, 86]","+10.4","[7, 14]","open"],
   ["OpenCUA-32B","–",82.2,null,71.6,98.7,"+10.7","[4, 18]",null,null,"open"],
   ["DeepSeek-V4.1-Flash","off",78.0,57.6,7.4,99.1,"+70.5","[64, 77]","+20.4","[14, 27]","open"],
   ["Qwen3.8-27B","off",75.6,null,22.0,93.1,"+53.6","[46, 61]",null,null,"open"],
   ["DeepSeek-V4.1-Flash-1017","off",70.9,54.9,16.9,94.4,"+54.0","[47, 61]","+16.0","[11, 22]","open"],
+  ["Kimi-K3.1-Pro","off",56.9,48.4,6.9,73.1,"+50.0","[43, 56]","+8.4","[3, 14]","open","new"],
+  ["Kimi-K3.1-Pro","high",53.6,38.4,2.9,95.3,"+50.7","[44, 57]","+15.1","[10, 20]","open","new"],
   ["DeepSeek-V4.1-Flash","high",51.9,18.0,2.1,98.0,"+49.4","[43, 56]","+33.3","[27, 40]","open"],
   ["Qwen3.8-Max","high",47.3,28.4,1.6,95.3,"+45.8","[40, 52]","+18.9","[14, 24]","open"],
   ["UI-TARS-1.5-7B","–",45.8,null,50.7,60.0,"−4.9","[−12, 2]",null,null,"open"],
@@ -318,7 +324,7 @@ function hideTip() { tip.style.opacity = 0; }
     const w = Math.max(r[2], 0.0);
     const lab = document.createElement("div"); lab.className = "lab";
     const short = r[0].replace("DeepSeek-V4.1-Flash-1017", "DS-1017").replace("DeepSeek-V4.1-Flash", "DS-V4.1").replace("Claude Opus", "Opus");
-    lab.innerHTML = `<span class="full">${r[0]}</span><span class="short">${short}</span> <small>${r[1] === "–" ? "" : "(" + r[1] + ")"}</small>`;
+    lab.innerHTML = `<span class="full">${r[0]}</span><span class="short">${short}</span> <small>${r[1] === "–" ? "" : "(" + r[1] + ")"}</small>${r[11] ? '<sup class="new">*</sup>' : ""}`;
     const tr = document.createElement("div"); tr.className = "track";
     tr.innerHTML = `<div class="bar" style="--c:${col};width:${w}%"></div><div class="val" style="left:calc(${w}% + 6px)">${r[2].toFixed(1)}%</div>`;
     const done = document.createElement("div"); done.className = "done" + (r[5] < 70 ? " low" : "");
@@ -336,7 +342,7 @@ function hideTip() { tip.style.opacity = 0; }
   for (const [title, g] of groups) {
     tb.insertAdjacentHTML("beforeend", `<tr class="grp"><td colspan="8">${title}</td></tr>`);
     for (const r of ROWS.filter(x => x[10] === g)) {
-      tb.insertAdjacentHTML("beforeend", `<tr><td>${r[0]}</td><td>${r[1]}</td><td>${f(r[2])}</td><td>${f(r[3])}</td><td>${f(r[4])}</td><td>${f(r[5])}</td>`
+      tb.insertAdjacentHTML("beforeend", `<tr><td>${r[0]}${r[11] ? '<sup class="new">*</sup>' : ""}</td><td>${r[1]}</td><td>${f(r[2])}</td><td>${f(r[3])}</td><td>${f(r[4])}</td><td>${f(r[5])}</td>`
         + `<td>${r[6] ? r[6] + ' <span class="ci">' + r[7] + "</span>" : "–"}</td><td>${r[8] ? r[8] + ' <span class="ci">' + r[9] + "</span>" : "–"}</td></tr>`);
     }
   }

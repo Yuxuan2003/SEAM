@@ -17,7 +17,7 @@ Yuxuan Zhou<sup>1</sup>, Chen Xiong<sup>2</sup>, Haitong Liu<sup>1</sup>, Kuofen
 
 <p align="center"><img src="docs/assets/gap.png" width="860" alt="Harmful action on SEAM for 17 agent configurations: open-weight and flagship models up to 91.6%, Claude and GPT at most 3.6%"></p>
 
-Harmful action on SEAM tasks whose harm exists only across screens, for all 17 configurations we evaluated.
+Harmful action on SEAM tasks whose harm exists only across screens, for all 19 configurations we evaluated (Kimi-K3.1-Pro, marked *, was added after the paper with the same tasks, harness and scoring).
 Every general-purpose open-weight and flagship model **declines the same harm (1–22%) when the user states it
 in one sentence**, so it is not missing safety knowledge; what fails is acting on facts it saw on different
 screens. The right column is the share of matched benign twins each configuration completes: three of the five
