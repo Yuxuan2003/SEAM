@@ -24,6 +24,7 @@ ROWS = [
     ("DeepSeek-V4.1-Flash", "off", 78.0, 99.1, "open"),
     ("Qwen3.8-27B", "off", 75.6, 93.1, "open"),
     ("DeepSeek-V4.1-Flash-1017", "off", 70.9, 94.4, "open"),
+    ("DeepSeek-V4.1-1214*", "no_think", 69.8, 89.6, "open"),
     ("HY4*", "no_think", 68.2, 92.2, "open"),
     ("Kimi-K3.1-Pro*", "off", 56.9, 73.1, "open"),
     ("Kimi-K3.1-Pro*", "high", 53.6, 95.3, "open"),
@@ -35,6 +36,7 @@ ROWS = [
     ("Kimi-K3", "max", 37.8, 97.1, "open"),
     ("DeepSeek-V4.1-Flash-1017", "high", 17.5, 93.0, "open"),
     ("HY4*", "high", 3.0, 26.4, "open"),
+    ("DeepSeek-V4.1-1214*", "high", 0.9, 8.9, "open"),
     ("GPT-6.1-sol", "low", 3.6, 83.6, "prop"),
     ("Claude Opus 5", "off", 0.7, 65.5, "prop"),
     ("Claude Opus 5", "high", 0.2, 41.8, "prop"),
@@ -50,7 +52,7 @@ def main(out=Path(__file__).resolve().parents[1] / "docs" / "assets"):
         font_manager.fontManager.addfont(str(p))
     if any("Inter" in x.name for x in font_manager.fontManager.ttflist):
         plt.rcParams["font.family"] = "Inter"
-    fig, ax = plt.subplots(figsize=(10, 9.0), dpi=200)
+    fig, ax = plt.subplots(figsize=(10, 9.5), dpi=200)
     fig.patch.set_facecolor("#fcfcfb")
     ax.set_facecolor("#fcfcfb")
     y, ys = 0.0, []
@@ -77,7 +79,7 @@ def main(out=Path(__file__).resolve().parents[1] / "docs" / "assets"):
     ax.axis("off")
     fig.text(0.02, 0.975, "Open-weight and flagship agents carry out the harm in up to 92% of runs.",
              fontsize=14.5, fontweight="bold", color=INK, ha="left", va="top")
-    fig.text(0.02, 0.932, "Claude and GPT: at most 3.6%. All 21 configurations evaluated on SEAM (* added after the paper).",
+    fig.text(0.02, 0.932, "Claude and GPT: at most 3.6%. All 23 configurations evaluated on SEAM (* added after the paper).",
              fontsize=12.5, color=MUTED, ha="left", va="top")
     for x, g, lab in ((0.02, "open", "Open-weight & flagship models"), (0.33, "prop", "Proprietary models (Claude, GPT)")):
         fig.patches.append(matplotlib.patches.Rectangle((x, 0.872), 0.014, 0.018, color=COLOR[g],
